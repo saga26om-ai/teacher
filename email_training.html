@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>مدرّب كتابة الإيميل Email</title>
+    <style>
+        :root {
+            --sky-50: #f0f9ff;
+            --sky-100: #e0f2fe;
+            --sky-200: #bae6fd;
+            --sky-500: #0ea5e9;
+            --sky-600: #0284c7;
+            --blue-600: #2563eb;
+            --blue-700: #1d4ed8;
+            --indigo-100: #e0e7ff;
+            --indigo-200: #c7d2fe;
+            --indigo-500: #6366f1;
+            --indigo-800: #3730a3;
+            --emerald-50: #ecfdf5;
+            --emerald-200: #a7f3d0;
+            --emerald-600: #059669;
+            --emerald-700: #047857;
+            --emerald-800: #065f46;
+            --amber-50: #fffbeb;
+            --amber-100: #fef3c7;
+            --amber-200: #fde68a;
+            --amber-300: #fcd34d;
+            --amber-400: #fbbf24;
+            --amber-800: #92400e;
+            --rose-50: #fff1f2;
+            --rose-200: #fecdd3;
+            --rose-300: #fda4af;
+            --rose-600: #e11d48;
+            --rose-700: #be123c;
+            --orange-50: #fff7ed;
+            --orange-300: #fdba74;
+            --orange-800: #9a3412;
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-300: #cbd5e1;
+            --slate-500: #64748b;
+            --slate-600: #475569;
+            --slate-700: #334155;
+            --slate-800: #1e293b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            overflow-x: hidden;
+            max-width: 100%;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        body {
+            font-family: Tahoma, 'Segoe UI', system-ui, -apple-system, Arial, sans-serif;
+            background-color: var(--sky-50);
+            background-image: radial-gradient(var(--sky-200) 1.5px, transparent 1.5px);
+            background-size: 28px 28px;
+            color: var(--slate-800);
+            min-height: 100vh;
+            padding-bottom: 3rem;
+            line-height: 1.6;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .font-en {
+            font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
+            direction: ltr;
+            text-align: left;
+        }
+
+        /* Confetti Canvas */
+        #confetti-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        /* Header */
+        .app-header {
+            background: linear-gradient(to left, #0ea5e9, #3b82f6, #6366f1);
+            color: #ffffff;
+            border-radius: 0 0 1.75rem 1.75rem;
+            box-shadow: 0 10px 25px -5px rgba(37, 99, 235, 0.25);
+            margin-bottom: 1.5rem;
+            padding: 1.75rem 1rem;
+            text-align: center;
+        }
+
+        .app-header h1 {
+            font-size: clamp(1.5rem, 4vw, 2.3rem);
+            font-weight: 800;
+            margin-bottom: 0.4rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
+        }
+
+        .app-header p {
+            color: #e0f2fe;
+            font-size: clamp(0.95rem, 2.2vw, 1.1rem);
+            font-weight: 600;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 1024px;
+            margin: 0 auto;
+            padding: 0 1rem;
+        }
+
+        /* Voice Toolbar */
+        .voice-toolbar {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1.5px solid var(--sky-200);
+            border-radius: 1.25rem;
+            padding: 0.9rem 1rem;
+            box-shadow: 0 2px 10px rgba(14, 165, 233, 0.08);
+            margin-bottom: 1.25rem;
+            display: block;
+        }
+
+        .voice-title {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-weight: 800;
+            color: #0c4a6e;
+            font-size: 0.95rem;
+            white-space: nowrap;
+            cursor: pointer;
+            list-style: none;
+        }
+        .voice-title::-webkit-details-marker { display: none; }
+        .voice-title::after { content: '▼'; margin-inline-start: auto; font-size: 0.8rem; }
+        .voice-toolbar[open] .voice-title::after { content: '▲'; }
+
+        .voice-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.65rem;
+            flex: 1;
+            justify-content: flex-end;
+            margin-top: 0.85rem;
+        }
+
+        .voice-field {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            flex: 1;
+            min-width: 210px;
+        }
+
+        .voice-field .label-ar {
+            color: var(--emerald-700);
+            white-space: nowrap;
+        }
+
+        .voice-field .label-en {
+            color: var(--blue-700);
+            white-space: nowrap;
+        }
+
+        .voice-select {
+            width: 100%;
+            min-height: 44px;
+            padding: 0.45rem 0.65rem;
+            border-radius: 0.75rem;
+            border: 1.5px solid var(--slate-200);
+            background-color: var(--slate-50);
+            color: var(--slate-800);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .voice-select:focus {
+            border-color: var(--sky-500);
+        }
+
+        .btn-test-voice {
+            background: var(--indigo-100);
+            color: var(--indigo-800);
+            border: 1.5px solid var(--indigo-200);
+            border-radius: 0.85rem;
+            min-height: 44px;
+            padding: 0.55rem 1rem;
+            font-family: inherit;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, background 0.15s ease;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .btn-test-voice:hover {
+            background: var(--indigo-200);
+        }
+
+        .btn-test-voice:active {
+            transform: scale(0.96);
+        }
+
+        .voice-tip {
+            width: 100%;
+            font-size: 0.86rem;
+            font-weight: 700;
+            color: var(--amber-800);
+            background: var(--amber-50);
+            border: 1px solid var(--amber-200);
+            border-radius: 0.75rem;
+            padding: 0.55rem 0.8rem;
+            margin-top: 0.75rem;
+        }
+
+        .stage-nav {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0.6rem;
+            margin: 1rem 0;
+        }
+        .stage-btn {
+            min-height: 56px;
+            padding: 0.6rem;
+            border: 2px solid var(--sky-200);
+            border-radius: 0.9rem;
+            background: #fff;
+            color: var(--slate-700);
+            font: 800 1rem Tahoma, Arial, sans-serif;
+            cursor: pointer;
+        }
+        .stage-btn.active { background: var(--blue-600); border-color: var(--blue-600); color: #fff; }
+        .stage-btn:focus-visible, .bank-chip:focus-visible { outline: 3px solid var(--amber-400); outline-offset: 2px; }
+
+        .word-bank { margin-top: 1rem; padding: 1rem; border: 1.5px solid var(--sky-200); border-radius: 1rem; background: var(--sky-50); }
+        .word-bank h3 { font-size: 1rem; color: var(--blue-700); margin-bottom: 0.25rem; }
+        .word-bank p { font-size: 0.85rem; color: var(--slate-600); margin-bottom: 0.7rem; }
+        .bank-group { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 0.55rem; }
+        .bank-chip { min-height: 44px; padding: 0.45rem 0.75rem; border: 1.5px solid var(--indigo-200); border-radius: 0.7rem; background: #fff; color: var(--indigo-800); font: 700 0.9rem 'Segoe UI', Arial, sans-serif; cursor: pointer; direction: ltr; }
+        .bank-chip:hover { background: var(--indigo-100); }
+        .feedback-more { margin-top: 0.9rem; }
+
+        /* Tabs Bar (Desktop: flex row, Mobile: 2-column grid) */
+        .tabs-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 1.25rem;
+        }
+
+        .tab-btn {
+            flex: 1 1 auto;
+            min-height: 44px;
+            padding: 0.65rem 1rem;
+            border-radius: 1rem;
+            border: 2px solid var(--slate-200);
+            background: #ffffff;
+            color: var(--slate-700);
+            font-family: inherit;
+            font-size: 0.95rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--sky-500);
+            background: var(--sky-50);
+        }
+
+        .tab-btn.active {
+            background: var(--blue-600);
+            color: #ffffff;
+            border-color: var(--blue-600);
+            box-shadow: 0 6px 14px rgba(37, 99, 235, 0.28);
+            transform: translateY(-1px);
+        }
+
+        /* Tab Panels: CRITICAL visibility rules */
+        .tab-panel {
+            display: none;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        /* Cards */
+        .card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.07);
+            margin-bottom: 1.5rem;
+            position: relative;
+        }
+
+        .card-amber { border: 2px solid var(--amber-200); }
+        .card-sky { border: 2px solid var(--sky-200); }
+        .card-slate { border: 2px solid var(--slate-200); }
+        .card-indigo { border: 2px solid var(--indigo-200); }
+
+        .marks-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: var(--amber-100);
+            color: var(--amber-800);
+            border: 2px solid var(--amber-300);
+            font-weight: 800;
+            padding: 0.25rem 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.85rem;
+            direction: ltr;
+        }
+
+        .marks-badge-indigo {
+            background: var(--indigo-100);
+            color: var(--indigo-800);
+            border-color: var(--indigo-200);
+        }
+
+        .pill-badge {
+            display: inline-block;
+            font-size: 0.82rem;
+            font-weight: 700;
+            padding: 0.25rem 0.85rem;
+            border-radius: 9999px;
+            margin-bottom: 0.75rem;
+        }
+
+        .pill-amber { background: var(--amber-400); color: #ffffff; }
+        .pill-indigo { background: var(--indigo-500); color: #ffffff; }
+
+        .exam-text {
+            font-size: 1.05rem;
+            color: var(--slate-800);
+        }
+
+        .exam-text p { margin-bottom: 0.5rem; }
+        .exam-text ul { margin-left: 1.4rem; margin-top: 0.35rem; color: var(--slate-700); }
+        .exam-text li { margin-bottom: 0.25rem; }
+
+        /* Wizard */
+        .wizard-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .wizard-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.65rem;
+        }
+
+        .step-circle {
+            width: 2.3rem;
+            height: 2.3rem;
+            border-radius: 9999px;
+            background: var(--sky-500);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .wizard-title {
+            font-size: 1.2rem;
+            font-weight: 800;
+            color: #075985;
+        }
+
+        .wizard-counter {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--slate-600);
+            background: var(--slate-100);
+            padding: 0.3rem 0.85rem;
+            border-radius: 9999px;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 8px;
+            background: var(--sky-100);
+            border-radius: 9999px;
+            overflow: hidden;
+            margin-bottom: 0.85rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to left, #0ea5e9, #2563eb);
+            border-radius: 9999px;
+            transition: width 0.3s ease;
+        }
+
+        .sentence-box {
+            border-radius: 1.15rem;
+            padding: 1.15rem 1.25rem;
+            margin-bottom: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+
+        .sentence-box-en {
+            background: var(--sky-50);
+            border: 2px solid var(--sky-200);
+        }
+
+        .sentence-box-ar {
+            background: var(--emerald-50);
+            border: 2px solid var(--emerald-200);
+            margin-bottom: 1.25rem;
+        }
+
+        .en-display {
+            font-size: clamp(1.2rem, 3vw, 1.7rem);
+            font-weight: 800;
+            color: #1e3a8a;
+            white-space: pre-line;
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .ar-display {
+            font-size: clamp(1rem, 2.2vw, 1.18rem);
+            font-weight: 600;
+            color: #064e3b;
+            flex: 1;
+            min-width: 220px;
+            line-height: 1.75;
+        }
+
+        /* Buttons */
+        .btn {
+            font-family: inherit;
+            font-weight: 700;
+            border: none;
+            border-radius: 0.9rem;
+            min-height: 44px;
+            padding: 0.65rem 1.15rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.45rem;
+            transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+            font-size: 0.95rem;
+        }
+
+        .btn:active { transform: scale(0.96); }
+        .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+        .btn-blue { background: var(--blue-600); color: #ffffff; box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25); }
+        .btn-blue:hover { background: var(--blue-700); }
+
+        .btn-emerald { background: var(--emerald-600); color: #ffffff; box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25); }
+        .btn-emerald:hover { background: var(--emerald-700); }
+
+        .btn-sky { background: var(--sky-500); color: #ffffff; box-shadow: 0 4px 10px rgba(14, 165, 233, 0.28); }
+        .btn-sky:hover { background: var(--sky-600); }
+
+        .btn-slate { background: var(--slate-100); color: var(--slate-700); border: 1.5px solid var(--slate-200); }
+        .btn-slate:hover { background: var(--slate-200); }
+
+        .btn-rose-soft { background: var(--rose-50); color: var(--rose-600); border: 1.5px solid var(--rose-200); }
+        .btn-rose-soft:hover { background: #ffe4e6; }
+
+        .btn-lg {
+            padding: 0.85rem 1.75rem;
+            font-size: 1.08rem;
+            font-weight: 800;
+            border-radius: 1rem;
+        }
+
+        .wizard-controls {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Sample Answer Highlights */
+        .sample-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            padding-bottom: 0.9rem;
+            border-bottom: 1.5px solid var(--slate-100);
+            margin-bottom: 1rem;
+        }
+
+        .sample-header h3 { font-size: 1.15rem; font-weight: 800; color: var(--slate-800); }
+
+        .legend-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.45rem;
+            margin-top: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .sample-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+        .hl-opening { background-color: #dcfce7; color: #166534; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+        .hl-linking { background-color: #dbeafe; color: #1e40af; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+        .hl-closing { background-color: #fee2e2; color: #991b1b; padding: 2px 7px; border-radius: 6px; font-weight: 700; }
+
+        .no-highlights .hl-opening,
+        .no-highlights .hl-linking,
+        .no-highlights .hl-closing {
+            background-color: transparent;
+            color: inherit;
+            padding: 0;
+            font-weight: inherit;
+        }
+
+        .sample-row {
+            display: grid;
+            grid-template-columns: 140px 1fr;
+            gap: 0.75rem;
+            padding: 0.75rem 0;
+            border-bottom: 1.5px dashed var(--amber-300);
+            font-size: 1.08rem;
+            line-height: 1.75;
+        }
+
+        .sample-row:last-child { border-bottom: none; }
+        .sample-label { font-weight: 700; color: var(--slate-500); }
+
+        /* Hint Box */
+        .hint-box {
+            margin-top: 1rem;
+            background: var(--amber-50);
+            border: 2px dashed var(--amber-300);
+            border-radius: 1rem;
+            padding: 1rem 1.15rem;
+        }
+
+        .hint-box-title {
+            font-weight: 800;
+            color: var(--amber-800);
+            margin-bottom: 0.45rem;
+            font-size: 0.95rem;
+        }
+
+        .hint-box-content {
+            font-size: 1.05rem;
+            line-height: 1.75;
+            color: var(--slate-800);
+            white-space: pre-line;
+        }
+
+        /* Practice Area */
+        .writing-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.65rem;
+            margin-bottom: 0.85rem;
+        }
+
+        .writing-label { font-size: 1.05rem; font-weight: 800; color: var(--slate-700); }
+
+        .word-badge {
+            padding: 0.35rem 0.95rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 0.88rem;
+            border: 1.5px solid;
+        }
+
+        .word-badge.low { background: var(--rose-50); color: var(--rose-700); border-color: var(--rose-300); }
+        .word-badge.ok { background: var(--emerald-50); color: var(--emerald-800); border-color: var(--emerald-200); }
+
+        .lined-textarea {
+            width: 100%;
+            min-height: 280px;
+            padding: 0.35rem 1rem 1rem 1rem;
+            border-radius: 1.15rem;
+            border: 2px solid var(--slate-200);
+            font-family: 'Segoe UI', 'Trebuchet MS', Arial, sans-serif;
+            direction: ltr;
+            text-align: left;
+            font-size: 18px;
+            color: var(--slate-800);
+            line-height: 2.25rem;
+            background-color: #ffffff;
+            background-image: repeating-linear-gradient(
+                transparent,
+                transparent 2.18rem,
+                #cbd5e1 2.18rem,
+                #cbd5e1 2.25rem
+            );
+            background-attachment: local;
+            resize: vertical;
+            outline: none;
+        }
+
+        .lined-textarea:focus {
+            border-color: var(--sky-500);
+            box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.15);
+        }
+
+        .writing-actions {
+            margin-top: 1.1rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        /* Feedback Card */
+        .feedback-card {
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            border: 2px solid;
+            box-shadow: 0 8px 20px -4px rgba(0, 0, 0, 0.08);
+            margin-bottom: 1.5rem;
+        }
+
+        .feedback-success { background: var(--emerald-50); border-color: var(--emerald-200); }
+        .feedback-warn { background: var(--orange-50); border-color: var(--orange-300); }
+
+        .feedback-grid {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .feedback-item {
+            background: #ffffff;
+            border-radius: 0.9rem;
+            padding: 0.75rem 0.9rem;
+            border: 1.5px solid;
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        .feedback-item.pass { border-color: var(--emerald-200); color: var(--emerald-800); }
+        .feedback-item.fail { border-color: var(--rose-200); color: var(--rose-700); }
+        .feedback-detail { display: flex; flex-direction: column; gap: 0.2rem; }
+        .feedback-detail small { font-size: 0.85rem; font-weight: 500; line-height: 1.55; }
+        .assessment-note { margin-top: 0.45rem; color: var(--slate-600); font-size: 0.85rem; }
+
+        .welcome-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 10000;
+            display: grid;
+            place-items: center;
+            padding: 1rem;
+            background: rgba(15, 23, 42, 0.68);
+        }
+        .welcome-card {
+            width: min(100%, 500px);
+            padding: 2rem 1.5rem;
+            border-radius: 1.5rem;
+            background: #fff;
+            text-align: center;
+            box-shadow: 0 18px 50px rgba(15, 23, 42, 0.25);
+        }
+        .welcome-card h2 { color: var(--blue-700); font-size: 1.6rem; margin-bottom: 0.7rem; }
+        .welcome-card p { font-size: 1.08rem; margin-bottom: 1rem; }
+        .welcome-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 0.65rem; }
+        .welcome-note { color: var(--slate-600); font-size: 0.85rem !important; margin-top: 1rem; }
+
+        /* Footer */
+        .app-footer {
+            text-align: center;
+            color: var(--slate-500);
+            font-size: 0.92rem;
+            font-weight: 600;
+            margin-top: 2rem;
+            padding: 0 1rem;
+        }
+
+        @media (max-width: 900px) {
+            .voice-toolbar { flex-direction: column; align-items: stretch; }
+            .voice-controls { justify-content: stretch; width: 100%; }
+            .voice-field { flex-direction: column; align-items: stretch; flex: 1 1 240px; gap: 0.3rem; }
+        }
+
+        /* Mobile Responsive Rules */
+        @media (max-width: 640px) {
+            body { padding-bottom: 2rem; }
+            .app-header { padding: 1.25rem 0.85rem; border-radius: 0 0 1.25rem 1.25rem; margin-bottom: 1rem; }
+            .container { padding: 0 0.75rem; }
+
+            .voice-toolbar { flex-direction: column; align-items: stretch; padding: 0.85rem; gap: 0.65rem; }
+            .voice-controls { flex-direction: column; align-items: stretch; width: 100%; }
+            .voice-field { flex-direction: column; align-items: stretch; min-width: 0; width: 100%; gap: 0.3rem; }
+            .btn-test-voice { width: 100%; }
+
+            .tabs-bar {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+            .tab-btn {
+                white-space: normal;
+                text-align: center;
+                font-size: 0.86rem;
+                padding: 0.55rem 0.5rem;
+                line-height: 1.3;
+            }
+
+            .marks-badge { position: static; display: inline-block; margin-bottom: 0.5rem; }
+            .pill-badge { display: block; width: fit-content; }
+            .exam-text { font-size: 0.96rem; line-height: 1.55; }
+
+            .sentence-box { flex-direction: column; align-items: stretch; padding: 0.95rem; gap: 0.75rem; }
+            .en-display, .ar-display { min-width: 0; width: 100%; }
+            .sentence-box .btn { width: 100%; }
+
+            .wizard-controls { flex-direction: column; align-items: stretch; }
+            .wizard-controls .btn { width: 100%; }
+
+            .sample-header { flex-direction: column; align-items: stretch; }
+            .sample-actions { flex-direction: column; width: 100%; }
+            .sample-actions .btn { width: 100%; }
+            .sample-row { grid-template-columns: 1fr; gap: 0.25rem; font-size: 1rem; }
+
+            .card { padding: 1rem; border-radius: 1.2rem; margin-bottom: 1rem; }
+            .lined-textarea {
+                font-size: 16px;
+                min-height: 240px;
+                line-height: 2.1rem;
+                background-image: repeating-linear-gradient(
+                    transparent,
+                    transparent 2.04rem,
+                    #cbd5e1 2.04rem,
+                    #cbd5e1 2.1rem
+                );
+            }
+            .writing-actions { flex-direction: column; align-items: stretch; }
+            .writing-actions .btn { width: 100%; }
+            .feedback-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="confetti-canvas"></canvas>
+
+    <div id="welcome-dialog" class="welcome-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+        <div class="welcome-card">
+            <div style="font-size: 3rem;" aria-hidden="true">✉️</div>
+            <h2 id="welcome-title">أهلًا يا بطل أو بطلة!</h2>
+            <p>اليوم سنقوم بالتدرّب على كتابة الإيميل لنحصل على أفضل الدرجات.</p>
+            <div class="welcome-actions">
+                <button type="button" class="btn btn-blue btn-lg" onclick="replayWelcome()">🔊 استمع للترحيب</button>
+                <button type="button" class="btn btn-emerald btn-lg" id="welcome-start" onclick="closeWelcome()">ابدأ التدريب ←</button>
+            </div>
+            <p class="welcome-note">إذا لم يبدأ الصوت تلقائيًا، اضغط «استمع للترحيب».</p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <header class="app-header">
+        <h1>مدرّب كتابة الإيميل Email ✉️</h1>
+        <p>تعلّم وتدرّب خطوة بخطوة — يعمل بدون إنترنت</p>
+    </header>
+
+    <main class="container">
+        <!-- Voice Settings Toolbar -->
+        <details class="voice-toolbar" id="voice-settings">
+            <summary class="voice-title">
+                <span>🎙️</span>
+                <span>إعدادات الصوت</span>
+            </summary>
+            <div class="voice-controls">
+                <label class="voice-field">
+                    <span class="label-ar">المعلمة (عربي):</span>
+                    <select id="ar-voice-select" class="voice-select" onchange="onManualVoiceChange('ar', this.value)">
+                        <option value="">اختيار تلقائي</option>
+                    </select>
+                </label>
+                <label class="voice-field">
+                    <span class="label-en">النطق (إنجليزي):</span>
+                    <select id="en-voice-select" class="voice-select font-en" onchange="onManualVoiceChange('en', this.value)">
+                        <option value="">Auto select</option>
+                    </select>
+                </label>
+                <button type="button" class="btn-test-voice" onclick="testVoices()">
+                    🔊 اختبار العربية
+                </button>
+                <button type="button" class="btn-test-voice" onclick="speakText('Dear Hashim, how are you?', 'en-GB')">
+                    🔊 Test English
+                </button>
+                <button type="button" class="btn-test-voice" onclick="populateVoiceLists()" title="إعادة قراءة أصوات المتصفح">
+                    🔄 تحديث الأصوات
+                </button>
+            </div>
+            <div id="voice-offline-tip" class="voice-tip" role="status" aria-live="polite"></div>
+        </details>
+
+        <!-- Tabs Navigation Bar -->
+        <nav class="tabs-bar" aria-label="التبويبات">
+            <button type="button" onclick="switchTab(0)" id="tab-btn-0" class="tab-btn active">تعلّم خطوة بخطوة 📚</button>
+            <button type="button" onclick="switchTab(1)" id="tab-btn-1" class="tab-btn">1. قلعة نزوى 🏰</button>
+            <button type="button" onclick="switchTab(2)" id="tab-btn-2" class="tab-btn">2. الشاطئ 🏖️</button>
+            <button type="button" onclick="switchTab(3)" id="tab-btn-3" class="tab-btn">3. حديقة الحيوان 🦁</button>
+            <button type="button" onclick="switchTab(4)" id="tab-btn-4" class="tab-btn">4. المركز التجاري 🛍️</button>
+        </nav>
+
+        <!-- TAB 0: Step-by-Step Tutorial (Active by default) -->
+        <section id="tab-panel-0" class="tab-panel active">
+            <div class="card card-amber">
+                <div class="marks-badge">5 Marks</div>
+                <div class="pill-badge pill-amber">سؤال المثال 📝</div>
+                <div class="font-en exam-text">
+                    <p><strong>Complete the following <u>task</u>. Write at least 40 words.</strong></p>
+                    <p><strong><em>Situation:</em></strong> Last summer holiday, you and your family visited a famous place. Write <strong>an email</strong> to your friend <strong>Hashim / Hala</strong> telling him/her about <strong>the place that you visited</strong>.</p>
+                    <p><em>Use these questions to <u>plan</u> your writing:</em></p>
+                    <ul>
+                        <li>Where was the place you visited?</li>
+                        <li>What did you see there?</li>
+                        <li>What did you do there?</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Interactive step-by-step wizard -->
+            <div class="card card-sky">
+                <div class="wizard-header">
+                    <div class="wizard-title-wrap">
+                        <div class="step-circle" id="wizard-step-num">1</div>
+                        <h2 class="wizard-title" id="wizard-step-title">التحية</h2>
+                    </div>
+                    <div class="wizard-counter" id="wizard-counter">خطوة 1 من 9</div>
+                </div>
+
+                <div class="progress-track">
+                    <div class="progress-fill" id="wizard-progress-fill" style="width: 11.1%;"></div>
+                </div>
+
+                <nav class="stage-nav" aria-label="مراحل كتابة الإيميل">
+                    <button type="button" class="stage-btn active" id="stage-btn-0" onclick="goToStage(0)">1. ابدأ ✉️</button>
+                    <button type="button" class="stage-btn" id="stage-btn-1" onclick="goToStage(1)">2. احكِ 📝</button>
+                    <button type="button" class="stage-btn" id="stage-btn-2" onclick="goToStage(2)">3. اختم 👋</button>
+                </nav>
+
+                <!-- English Sentence Box -->
+                <div class="sentence-box sentence-box-en">
+                    <div class="en-display font-en" id="wizard-en-text">Dear Hashim,</div>
+                    <button type="button" onclick="speakCurrentEnglish()" class="btn btn-blue">
+                        <span>🔊</span>
+                        <span>Listen (English)</span>
+                    </button>
+                </div>
+
+                <!-- Arabic Explanation Box -->
+                <div class="sentence-box sentence-box-ar">
+                    <p class="ar-display" id="wizard-ar-text">نبدأ الإيميل دائماً بكلمة Dear ثم اسم الصديق وبعده فاصلة (,). هذه أهم خطوة في بداية الإيميل.</p>
+                    <button type="button" onclick="speakCurrentArabic()" class="btn btn-emerald">
+                        <span>🔊</span>
+                        <span>استمع للشرح</span>
+                    </button>
+                </div>
+
+                <div class="wizard-controls">
+                    <button type="button" onclick="prevStep()" id="wizard-prev-btn" class="btn btn-slate">→ السابق</button>
+                    <button type="button" onclick="stopSpeech()" class="btn btn-rose-soft">⏹️ إيقاف الصوت</button>
+                    <button type="button" onclick="nextStep()" id="wizard-next-btn" class="btn btn-sky">التالي ←</button>
+                </div>
+            </div>
+
+            <!-- Full Sample Answer Card -->
+            <div class="card card-slate">
+                <div class="sample-header">
+                    <div>
+                        <h3>النموذج الكامل للإيميل ✨</h3>
+                        <div class="legend-row">
+                            <span class="hl-opening">افتتاحية (Opening)</span>
+                            <span class="hl-linking">كلمة ربط (Linking)</span>
+                            <span class="hl-closing">خاتمة (Closing)</span>
+                        </div>
+                    </div>
+                    <div class="sample-actions">
+                        <button type="button" onclick="speakFullSampleEmail()" class="btn btn-blue">🔊 اسمع الإيميل كاملاً</button>
+                        <button type="button" onclick="toggleHighlights()" id="toggle-highlight-btn" class="btn btn-slate">إخفاء التلوين</button>
+                    </div>
+                </div>
+
+                <div class="font-en" id="sample-answer-body">
+                    <div class="sample-row">
+                        <div class="sample-label">Introduction</div>
+                        <div>
+                            <p><span class="hl-opening">Dear</span> Hashim,</p>
+                            <p><span class="hl-opening">How are you?</span> I hope you are well.</p>
+                            <p><span class="hl-opening">I would like to tell you about my trip to Salalah.</span></p>
+                            <p>Last summer holiday my family and I visited Salalah.</p>
+                        </div>
+                    </div>
+                    <div class="sample-row">
+                        <div class="sample-label">Body</div>
+                        <div>
+                            <p>It was cool and green <span class="hl-linking">because</span> of the khareef. We saw waterfalls, camels and coconut trees. We walked on the mountains, ate fresh coconuts and had a picnic near Ain Razat.</p>
+                        </div>
+                    </div>
+                    <div class="sample-row">
+                        <div class="sample-label">Conclusion</div>
+                        <div>
+                            <p><span class="hl-closing">I really enjoyed</span> the trip.</p>
+                            <p><span class="hl-closing">See you soon.</span></p>
+                            <p><span class="hl-closing">Your friend</span>,</p>
+                            <p>Fahad</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Practice tabs rendered by JS -->
+        <div id="practice-panels-container"></div>
+    </main>
+
+    <footer class="app-footer">
+        بالتوفيق يا أبطال 🌟 تدرّبوا كل يوم لتصبح كتابتكم بالإنجليزية رائعة.
+إعداد وتصميم/ أ. فاضل الغاوي
+    </footer>
+
+    <script>
+        // ============================================================
+        // 1. Global Data Arrays
+        // ============================================================
+        const wizardSteps = [
+            {
+                title: "التحية (Greeting)",
+                en: "Dear Hashim,",
+                ar: "نبدأ الإيميل دائماً بكلمة Dear ثم نكتب اسم الصديق وبعده فاصلة (,). هذه أهم خطوة في بداية الإيميل."
+            },
+            {
+                title: "السؤال عن الحال (Opening Question)",
+                en: "How are you?\nI hope you are well.",
+                ar: "بعد التحية نسأل صديقنا: How are you? ثم نكتب: I hope you are well. الجملة الأولى سؤال وتنتهي بعلامة استفهام، والثانية جملة خبرية وتنتهي بنقطة."
+            },
+            {
+                title: "لماذا أكتب الإيميل؟ (Purpose)",
+                en: "I would like to tell you about my trip to Salalah.",
+                ar: "الآن نوضح سبب الإيميل: I would like to tell you about ... ثم نذكر الرحلة أو المكان."
+            },
+            {
+                title: "المكان والزمان (Place & Time)",
+                en: "Last summer holiday my family and I visited Salalah.",
+                ar: "هنا نخبر صديقنا متى ذهبنا، ومع من ذهبنا، وأين ذهبنا. في المثال ذهبنا في عطلة الصيف الماضية مع العائلة إلى صلالة."
+            },
+            {
+                title: "وصف المكان وأداة الربط because",
+                en: "It was cool and green because of the khareef.",
+                ar: "نصف الجو والمكان باستخدام كلمة ربط رائعة مثل because وتعني (بسبب). كان الجو بارداً والمكان أخضر بسبب الخريف."
+            },
+            {
+                title: "ماذا شاهدنا (What we saw)",
+                en: "We saw waterfalls, camels and coconut trees.",
+                ar: "نجيب عن سؤال: ماذا رأيت هناك؟ نبدأ بـ We saw وتعني (نحن رأينا) ثم نذكر الأشياء مثل الشلالات والجمال وأشجار النارجيل."
+            },
+            {
+                title: "ماذا فعلنا (What we did)",
+                en: "We walked on the mountains, ate fresh coconuts and had a picnic near Ain Razat.",
+                ar: "نجيب عن سؤال: ماذا فعلت هناك؟ نستخدم أفعالاً في الماضي مثل walked مشينا، ate أكلنا، had a picnic تنزهنا."
+            },
+            {
+                title: "الشعور والخاتمة (Feeling & Closing)",
+                en: "I really enjoyed the trip.\nSee you soon.",
+                ar: "نكتب شعورنا: I really enjoyed the trip. ثم نودّع صديقنا بجملة: See you soon."
+            },
+            {
+                title: "الوداع والتوقيع (Sign-off & Name)",
+                en: "Your friend,\nFahad",
+                ar: "في نهاية الإيميل نكتب Your friend مع فاصلة بعدها، ثم ننزل سطراً جديداً ونكتب اسمنا مثل Fahad."
+            }
+        ];
+
+        const practiceTopics = [
+            {
+                id: 1,
+                title: "قلعة نزوى (Nizwa Fort)",
+                situation: "Last weekend, you and your family visited <strong>Nizwa Fort</strong>. Write <strong>an email</strong> to your friend <strong>Salim / Sara</strong> telling him/her about <strong>your visit to Nizwa Fort</strong>.",
+                sample: "Dear Salim,\nHow are you? I hope you are well. I would like to tell you about my visit to Nizwa Fort. Last weekend my family and I went there.\nIt was big and amazing because it is very old. We saw tall towers, old guns and traditional shops. We walked around the fort, took photos and bought Omani halwa.\nI really enjoyed the trip. See you soon.\nYour friend,\nAhmed"
+            },
+            {
+                id: 2,
+                title: "الشاطئ (The Beach)",
+                situation: "Last Friday, you and your family went to <strong>the beach</strong>. Write <strong>an email</strong> to your friend <strong>Ahmed / Mona</strong> telling him/her about <strong>your trip to the beach</strong>.",
+                sample: "Dear Ahmed,\nHow are you? I hope you are well. I would like to tell you about my trip to the beach. Last Friday my family and I went there.\nIt was sunny and nice because there was a cool wind. We saw blue water, boats and many shells. We swam in the sea, played football and ate lunch on the sand.\nI really enjoyed the trip. See you soon.\nYour friend,\nSalim"
+            },
+            {
+                id: 3,
+                title: "حديقة الحيوان (The Zoo)",
+                situation: "Last holiday, you and your family visited <strong>the zoo</strong>. Write <strong>an email</strong> to your friend <strong>Ali / Fatma</strong> telling him/her about <strong>the animals you saw</strong>.",
+                sample: "Dear Ali,\nHow are you? I hope you are well. I would like to tell you about my visit to the zoo. Last holiday my family and I went there.\nIt was big and fun because there were many animals. We saw lions, elephants, monkeys and tall giraffes. We walked near the cages, took photos and ate ice cream.\nI really enjoyed the visit. See you soon.\nYour friend,\nKhalid"
+            },
+            {
+                id: 4,
+                title: "المركز التجاري (Shopping Mall)",
+                situation: "Yesterday, you and your family went to <strong>a shopping mall</strong>. Write <strong>an email</strong> to your friend <strong>Omar / Reem</strong> telling him/her about <strong>your time at the mall</strong>.",
+                sample: "Dear Omar,\nHow are you? I hope you are well. I would like to tell you about my visit to the shopping mall. Yesterday my family and I went there.\nIt was cool and beautiful because it had nice lights. We saw many shops, toys and a big restaurant. We bought new clothes, played games and ate pizza.\nI really enjoyed the trip. See you soon.\nYour friend,\nYusuf"
+            }
+        ];
+
+        const topicGuides = {
+            1: {
+                recipient: /^(?:dear|hi|hello)\s+(?:salim|sara),$/i,
+                place: /\b(?:nizwa|fort)\b/i,
+                seen: /\b(?:towers?|guns?|shops?|walls?|rooms?|doors?|museum|stairs?)\b/i,
+                action: /\b(?:walked|explored|climbed|took photos?|bought|learned|learnt)\b/i,
+                words: 'Nizwa Fort · towers · old guns · traditional shops · took photos',
+                frame: 'Dear Salim,\nHow are you? I hope you are well.\nI would like to tell you about ...\nLast weekend ...\nWe saw ...\nWe ...\nI really enjoyed the trip. See you soon.\nYour friend,\n...'
+            },
+            2: {
+                recipient: /^(?:dear|hi|hello)\s+(?:ahmed|mona),$/i,
+                place: /\b(?:beach|sea|shore|coast)\b/i,
+                seen: /\b(?:water|waves?|boats?|shells?|sand|fish|birds?)\b/i,
+                action: /\b(?:swam|played|walked|ate|had a picnic|built|collected|took photos?)\b/i,
+                words: 'beach · sea · waves · shells · swam · played',
+                frame: 'Dear Ahmed,\nHow are you? I hope you are well.\nI would like to tell you about ...\nLast Friday ...\nWe saw ...\nWe ...\nI really enjoyed the trip. See you soon.\nYour friend,\n...'
+            },
+            3: {
+                recipient: /^(?:dear|hi|hello)\s+(?:ali|fatma),$/i,
+                place: /\b(?:zoo|animal park)\b/i,
+                seen: /\b(?:lions?|elephants?|monkeys?|giraffes?|animals?|birds?|tigers?|zebras?)\b/i,
+                action: /\b(?:walked|watched|took photos?|fed|played|ate|learned|learnt)\b/i,
+                words: 'zoo · lions · giraffes · watched · took photos',
+                frame: 'Dear Ali,\nHow are you? I hope you are well.\nI would like to tell you about ...\nLast holiday ...\nWe saw ...\nWe ...\nI really enjoyed the visit. See you soon.\nYour friend,\n...'
+            },
+            4: {
+                recipient: /^(?:dear|hi|hello)\s+(?:omar|reem),$/i,
+                place: /\b(?:mall|shopping cent(?:er|re))\b/i,
+                seen: /\b(?:shops?|toys?|restaurants?|lights?|clothes|stores?|games?)\b/i,
+                action: /\b(?:bought|played|ate|shopped|walked|watched|took photos?)\b/i,
+                words: 'shopping mall · shops · toys · bought · played · ate',
+                frame: 'Dear Omar,\nHow are you? I hope you are well.\nI would like to tell you about ...\nYesterday ...\nWe saw ...\nWe ...\nI really enjoyed the trip. See you soon.\nYour friend,\n...'
+            }
+        };
+        const hintStages = {};
+
+        const fullSampleEmailText =
+            "Dear Hashim, How are you? I hope you are well. I would like to tell you about my trip to Salalah. " +
+            "Last summer holiday my family and I visited Salalah. " +
+            "It was cool and green because of the khareef. We saw waterfalls, camels and coconut trees. " +
+            "We walked on the mountains, ate fresh coconuts and had a picnic near Ain Razat. " +
+            "I really enjoyed the trip. See you soon. Your friend, Fahad.";
+
+        let currentStep = 0;
+        let highlightsVisible = true;
+        const stageRanges = [
+            { start: 0, end: 2, name: 'ابدأ' },
+            { start: 3, end: 6, name: 'احكِ' },
+            { start: 7, end: 8, name: 'اختم' }
+        ];
+
+        // ============================================================
+        // 2. Browser voices: online choices and installed offline fallback
+        // ============================================================
+        window.__currentUtterance = null;
+        let speechTimer = null;
+        let speechRequestId = 0;
+        let cachedVoices = [];
+        let selectedArVoiceURI = '';
+        let selectedEnVoiceURI = '';
+        let manualArVoiceChoice = false;
+        let manualEnVoiceChoice = false;
+        let welcomePending = false;
+        const welcomeMessage = 'أهلًا يا بطل أو بطلة. اليوم سنقوم بالتدرّب على كتابة الإيميل لنحصل على أفضل الدرجات.';
+
+        const preferredEnBritishNames = [
+            'Microsoft Sonia', 'Microsoft Libby', 'Microsoft Hazel', 'Microsoft Susan',
+            'Google UK English Female', 'Kate', 'Serena', 'Google UK English Male', 'Daniel'
+        ];
+        const preferredArFemaleNames = [
+            'Microsoft Zariyah', 'Microsoft Salma', 'Microsoft Fatima', 'Microsoft Laila',
+            'Hoda', 'Noura', 'Amira', 'Mariam', 'Google العربية'
+        ];
+        const avoidedArMaleNames = ['hamed', 'shakir', 'maged', 'tarik', 'naayf', 'hamdan'];
+
+        function isLocalVoice(voice) {
+            return voice.localService === true;
+        }
+
+        function voiceListFor(langType, voices) {
+            return voices.filter(voice => (voice.lang || '').toLowerCase().startsWith(langType));
+        }
+
+        function voiceScore(voice, langType) {
+            const name = (voice.name || '').toLowerCase();
+            if (langType === 'en') {
+                const index = preferredEnBritishNames.findIndex(item => name.includes(item.toLowerCase()));
+                return ((voice.lang || '').toLowerCase().startsWith('en-gb') ? 100 : 0) +
+                    (index < 0 ? 0 : 30 - index);
+            }
+            const index = preferredArFemaleNames.findIndex(item => name.includes(item.toLowerCase()));
+            return (index < 0 ? 0 : 30 - index) -
+                (avoidedArMaleNames.some(item => name.includes(item)) ? 20 : 0);
+        }
+
+        function bestVoice(voices, langType) {
+            return voiceListFor(langType, voices)
+                .sort((a, b) => voiceScore(b, langType) - voiceScore(a, langType))[0] || null;
+        }
+
+        function currentVoices() {
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length) cachedVoices = voices;
+            return cachedVoices;
+        }
+
+        function preferredRequestedVoice(voices, langType) {
+            if (langType === 'ar') {
+                return voiceListFor('ar', voices).find(voice =>
+                    (voice.lang || '').toLowerCase() === 'ar-om' &&
+                    /(?:عائشة|aisha|ayesha)/i.test(voice.name) && /online/i.test(voice.name)) || null;
+            }
+            return voiceListFor('en', voices).find(voice =>
+                (voice.lang || '').toLowerCase() === 'en-ca' &&
+                /liam/i.test(voice.name) && /online/i.test(voice.name)) || null;
+        }
+
+        function setVoiceStatus(message) {
+            const tip = document.getElementById('voice-offline-tip');
+            if (tip) tip.textContent = message;
+        }
+
+        function populateVoiceLists() {
+            const arSelect = document.getElementById('ar-voice-select');
+            const enSelect = document.getElementById('en-voice-select');
+            if (!arSelect || !enSelect) return;
+            if (!('speechSynthesis' in window)) {
+                arSelect.disabled = true;
+                enSelect.disabled = true;
+                setVoiceStatus('هذا المتصفح لا يدعم القراءة الصوتية. استخدم متصفحًا يدعم Web Speech API.');
+                return;
+            }
+
+            const voices = currentVoices();
+            if (!manualArVoiceChoice) selectedArVoiceURI = preferredRequestedVoice(voices, 'ar')?.voiceURI || '';
+            if (!manualEnVoiceChoice) selectedEnVoiceURI = preferredRequestedVoice(voices, 'en')?.voiceURI || '';
+            for (const [langType, select, selectedURI, autoLabel] of [
+                ['ar', arSelect, selectedArVoiceURI, 'تلقائي (متصل / محلي)'],
+                ['en', enSelect, selectedEnVoiceURI, 'Auto (online / local)']
+            ]) {
+                select.replaceChildren();
+                const auto = document.createElement('option');
+                auto.value = '';
+                auto.textContent = autoLabel;
+                select.appendChild(auto);
+                const languageVoices = voiceListFor(langType, voices)
+                    .sort((a, b) => voiceScore(b, langType) - voiceScore(a, langType));
+                for (const [label, groupVoices] of [
+                    ['أصوات عبر الإنترنت', languageVoices.filter(voice => voice.localService === false)],
+                    ['أصوات مثبتة على الجهاز', languageVoices.filter(isLocalVoice)],
+                    ['أصوات أخرى', languageVoices.filter(voice => voice.localService !== true && voice.localService !== false)]
+                ]) {
+                    if (!groupVoices.length) continue;
+                    const group = document.createElement('optgroup');
+                    group.label = label;
+                    groupVoices.forEach(voice => {
+                        const option = document.createElement('option');
+                        option.value = voice.voiceURI;
+                        const source = voice.localService === true ? 'محلي' :
+                            voice.localService === false ? 'يحتاج الإنترنت' : 'المصدر غير معروف';
+                        option.textContent = `${voice.name} (${voice.lang}) — ${source}`;
+                        group.appendChild(option);
+                    });
+                    select.appendChild(group);
+                }
+                select.value = selectedURI && Array.from(select.options).some(opt => opt.value === selectedURI)
+                    ? selectedURI : '';
+            }
+
+            const localAr = voiceListFor('ar', voices).some(isLocalVoice);
+            const localEn = voiceListFor('en', voices).some(isLocalVoice);
+            const connection = navigator.onLine ? 'متصل: تتوفر أصوات الإنترنت التي يعرضها المتصفح.' :
+                'غير متصل: سيُستخدم الصوت المثبّت على الجهاز.';
+            const missing = [!localAr && 'العربية', !localEn && 'الإنجليزية'].filter(Boolean);
+            setVoiceStatus(`العربية: ${voiceListFor('ar', voices).length} صوت، الإنجليزية: ${voiceListFor('en', voices).length} صوت. ` + connection + (missing.length ?
+                ` لا يوجد صوت محلي مؤكد للغة ${missing.join(' و')}. ثبّت صوتًا من إعدادات الجهاز لتعمل دون إنترنت.` : ''));
+        }
+
+        function onManualVoiceChange(langType, voiceURI) {
+            stopSpeech();
+            if (langType === 'ar') {
+                selectedArVoiceURI = voiceURI;
+                manualArVoiceChoice = true;
+            } else {
+                selectedEnVoiceURI = voiceURI;
+                manualEnVoiceChoice = true;
+            }
+            populateVoiceLists();
+        }
+
+        function maybePlayWelcome() {
+            if (!welcomePending || !('speechSynthesis' in window) ||
+                !voiceListFor('ar', currentVoices()).length) return;
+            welcomePending = false;
+            speakText(welcomeMessage, 'ar-OM');
+        }
+
+        function showWelcome() {
+            document.getElementById('welcome-dialog').classList.remove('hidden');
+            document.getElementById('welcome-start').focus();
+            welcomePending = true;
+            maybePlayWelcome();
+        }
+
+        function replayWelcome() {
+            welcomePending = false;
+            speakText(welcomeMessage, 'ar-OM');
+        }
+
+        function closeWelcome() {
+            welcomePending = false;
+            stopSpeech();
+            document.getElementById('welcome-dialog').classList.add('hidden');
+            document.getElementById('tab-btn-0').focus();
+        }
+
+        function stopSpeech() {
+            speechRequestId += 1;
+            if (speechTimer) {
+                clearTimeout(speechTimer);
+                speechTimer = null;
+            }
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            window.__currentUtterance = null;
+        }
+
+        function chooseVoice(langType, voices) {
+            const available = voiceListFor(langType, voices);
+            const local = bestVoice(available.filter(isLocalVoice), langType);
+            const selectedURI = langType === 'ar' ? selectedArVoiceURI : selectedEnVoiceURI;
+            const selected = available.find(voice => voice.voiceURI === selectedURI);
+            if (!navigator.onLine) return local;
+            if (selected) return selected;
+            // Prefer a remote voice while online; the local one remains the fallback.
+            return bestVoice(available.filter(voice => voice.localService === false), langType) ||
+                local || bestVoice(available, langType);
+        }
+
+        function playSpeech(text, langType, voice, requestId, triedLocal) {
+            if (requestId !== speechRequestId) return;
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = voice?.lang || (langType === 'ar' ? 'ar-SA' : 'en-GB');
+            utterance.rate = langType === 'ar' ? 0.92 : 0.88;
+            utterance.pitch = langType === 'ar' ? 1.05 : 1;
+            if (voice) utterance.voice = voice;
+            window.__currentUtterance = utterance;
+            utterance.onstart = () => {
+                if (requestId === speechRequestId && voice) {
+                    setVoiceStatus(`يُشغَّل الآن: ${voice.name} — ${isLocalVoice(voice) ? 'صوت محلي' :
+                        voice.localService === false ? 'صوت عبر الإنترنت' : 'مصدر غير معروف'}.`);
+                }
+            };
+            utterance.onend = () => {
+                if (window.__currentUtterance === utterance) window.__currentUtterance = null;
+            };
+            utterance.onerror = event => {
+                if (requestId !== speechRequestId || ['canceled', 'interrupted'].includes(event.error)) return;
+                if (window.__currentUtterance === utterance) window.__currentUtterance = null;
+                if (event.error === 'not-allowed') {
+                    const dialog = document.getElementById('welcome-dialog');
+                    setVoiceStatus(dialog && !dialog.classList.contains('hidden') ?
+                        'يمنع المتصفح تشغيل الصوت تلقائيًا. اضغط «استمع للترحيب» داخل النافذة.' :
+                        'تعذّر تشغيل الصوت في المتصفح. اضغط زر الاستماع مرة أخرى.');
+                    return;
+                }
+                const fallback = bestVoice(currentVoices().filter(isLocalVoice), langType);
+                if (!triedLocal && fallback && fallback.voiceURI !== voice?.voiceURI &&
+                    ['network', 'voice-unavailable', 'synthesis-unavailable', 'synthesis-failed', 'language-unavailable'].includes(event.error)) {
+                    setVoiceStatus('تعذّر تشغيل الصوت المختار. جارٍ استخدام الصوت المحلي.');
+                    window.speechSynthesis.cancel();
+                    speechTimer = setTimeout(() => playSpeech(text, langType, fallback, requestId, true), 150);
+                } else {
+                    setVoiceStatus(`تعذّر تشغيل الصوت (${event.error || 'خطأ غير معروف'}). جرّب صوتًا آخر أو ثبّت صوتًا محليًا.`);
+                }
+            };
+            try {
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                utterance.onerror({ error: 'synthesis-failed' });
+            }
+        }
+
+        function speakText(text, lang) {
+            if (!('speechSynthesis' in window)) {
+                setVoiceStatus('القراءة الصوتية غير متاحة في هذا المتصفح.');
+                return;
+            }
+            const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
+            if (!cleanText) return;
+            stopSpeech();
+            const requestId = speechRequestId;
+            const langType = String(lang || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+            const voices = currentVoices();
+            const voice = chooseVoice(langType, voices);
+            if (!voice) {
+                setVoiceStatus(navigator.onLine ?
+                    'لا يتوفر صوت لهذه اللغة في المتصفح. تحقّق من إعدادات الأصوات في الجهاز.' :
+                    'لا يتوفر صوت محلي لهذه اللغة. ثبّت صوتًا من إعدادات الجهاز ثم أعد فتح الصفحة.');
+                return;
+            }
+            speechTimer = setTimeout(() => playSpeech(cleanText, langType, voice, requestId, isLocalVoice(voice)), 100);
+        }
+
+        function speakCurrentArabic() {
+            if (wizardSteps[currentStep]) speakText(wizardSteps[currentStep].ar, 'ar-SA');
+        }
+
+        function speakCurrentEnglish() {
+            if (wizardSteps[currentStep]) speakText(wizardSteps[currentStep].en.replace(/\n/g, ' '), 'en-GB');
+        }
+
+        function speakFullSampleEmail() {
+            speakText(fullSampleEmailText, 'en-GB');
+        }
+
+        function testVoices() {
+            speakText('مرحباً يا بطل! أنا معلمتك، هيا نتعلم كتابة الإيميل معاً.', 'ar-SA');
+        }
+
+        // ============================================================
+        // 3. Built-in Confetti Effect (Canvas, No CDN)
+        // ============================================================
+        function launchConfetti() {
+            const canvas = document.getElementById('confetti-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const colors = ['#0ea5e9', '#10b981', '#f59e0b', '#ec4899', '#6366f1', '#ef4444'];
+            const pieces = [];
+            for (let i = 0; i < 80; i++) {
+                pieces.push({
+                    x: Math.random() * canvas.width,
+                    y: -10 - Math.random() * 150,
+                    w: 7 + Math.random() * 6,
+                    h: 7 + Math.random() * 6,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    vx: (Math.random() - 0.5) * 4,
+                    vy: 3 + Math.random() * 4,
+                    rot: Math.random() * 360,
+                    vr: (Math.random() - 0.5) * 10
+                });
+            }
+
+            let frames = 0;
+            function draw() {
+                frames++;
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rot += p.vr;
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate((p.rot * Math.PI) / 180);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                });
+
+                if (frames < 130) {
+                    requestAnimationFrame(draw);
+                } else {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        // ============================================================
+        // 4. Tabs Switching
+        // ============================================================
+        function switchTab(index) {
+            stopSpeech();
+            for (let i = 0; i <= practiceTopics.length; i++) {
+                const btn = document.getElementById('tab-btn-' + i);
+                const panel = document.getElementById('tab-panel-' + i);
+                if (btn) btn.classList.toggle('active', i === index);
+                if (panel) panel.classList.toggle('active', i === index);
+            }
+        }
+
+        // ============================================================
+        // 5. Wizard Functions
+        // ============================================================
+        function renderWizard() {
+            const step = wizardSteps[currentStep];
+            if (!step) return;
+
+            document.getElementById('wizard-step-num').textContent = currentStep + 1;
+            document.getElementById('wizard-step-title').textContent = step.title;
+            const stageIndex = stageRanges.findIndex(stage => currentStep >= stage.start && currentStep <= stage.end);
+            const stage = stageRanges[stageIndex];
+            document.getElementById('wizard-counter').textContent =
+                `مرحلة ${stageIndex + 1}: ${stage.name} · خطوة ${currentStep - stage.start + 1} من ${stage.end - stage.start + 1}`;
+            document.getElementById('wizard-en-text').textContent = step.en;
+            document.getElementById('wizard-ar-text').textContent = step.ar;
+
+            const pct = ((currentStep + 1) / wizardSteps.length) * 100;
+            document.getElementById('wizard-progress-fill').style.width = pct + '%';
+
+            document.getElementById('wizard-prev-btn').disabled = currentStep === 0;
+            document.getElementById('wizard-next-btn').textContent =
+                currentStep === wizardSteps.length - 1 ? 'أنهيت الشرح! 🎉' : 'التالي ←';
+
+            stageRanges.forEach((_, index) => {
+                const button = document.getElementById('stage-btn-' + index);
+                button.classList.toggle('active', index === stageIndex);
+                if (index === stageIndex) button.setAttribute('aria-current', 'step');
+                else button.removeAttribute('aria-current');
+            });
+        }
+
+        function goToStage(index) {
+            if (!stageRanges[index]) return;
+            stopSpeech();
+            currentStep = stageRanges[index].start;
+            renderWizard();
+        }
+
+        function nextStep() {
+            stopSpeech();
+            if (currentStep < wizardSteps.length - 1) {
+                currentStep++;
+                renderWizard();
+            } else {
+                launchConfetti();
+                speakText('أحسنت يا بطل! الآن يمكنك الانتقال إلى تبويبات التدريب.', 'ar-SA');
+            }
+        }
+
+        function prevStep() {
+            stopSpeech();
+            if (currentStep > 0) {
+                currentStep--;
+                renderWizard();
+            }
+        }
+
+        function toggleHighlights() {
+            highlightsVisible = !highlightsVisible;
+            const body = document.getElementById('sample-answer-body');
+            const btn = document.getElementById('toggle-highlight-btn');
+            if (highlightsVisible) {
+                body.classList.remove('no-highlights');
+                btn.textContent = 'إخفاء التلوين';
+            } else {
+                body.classList.add('no-highlights');
+                btn.textContent = 'إظهار التلوين';
+            }
+        }
+
+        // ============================================================
+        // 6. Practice Tabs, Draft Auto-Save & Smart Validation
+        // ============================================================
+        function getDraftStorageKey(id) {
+            return 'email_trainer_g4_draft_' + id;
+        }
+
+        function saveDraft(id, value) {
+            try {
+                localStorage.setItem(getDraftStorageKey(id), value);
+            } catch (err) {
+                // Ignore storage errors
+            }
+        }
+
+        function loadDraft(id) {
+            try {
+                return localStorage.getItem(getDraftStorageKey(id)) || '';
+            } catch (err) {
+                return '';
+            }
+        }
+
+        function buildPracticePanels() {
+            const container = document.getElementById('practice-panels-container');
+            container.innerHTML = practiceTopics.map(topic => `
+                <section id="tab-panel-${topic.id}" class="tab-panel">
+                    <div class="card card-indigo">
+                        <div class="marks-badge marks-badge-indigo">5 Marks</div>
+                        <div class="pill-badge pill-indigo">تدريب ${topic.id}: ${topic.title}</div>
+                        <div class="font-en exam-text">
+                            <p><strong>Complete the following <u>task</u>. Write at least 40 words.</strong></p>
+                            <p><strong><em>Situation:</em></strong> ${topic.situation}</p>
+                            <p><em>Use these questions to <u>plan</u> your writing:</em></p>
+                            <ul>
+                                <li>Where was the place you visited?</li>
+                                <li>What did you see there?</li>
+                                <li>What did you do there?</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top: 0.9rem;">
+                            <button type="button" id="hint-btn-${topic.id}" onclick="showNextHint(${topic.id})" class="btn btn-slate" aria-expanded="false" aria-controls="hint-box-${topic.id}">
+                                💡 تلميح 1: كلمات وأفكار
+                            </button>
+                            <div id="hint-box-${topic.id}" class="hint-box hidden">
+                                <div id="hint-title-${topic.id}" class="hint-box-title"></div>
+                                <div id="hint-content-${topic.id}" class="hint-box-content font-en"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card card-sky">
+                        <div class="writing-header">
+                            <label for="textarea-${topic.id}" class="writing-label">اكتب الإيميل هنا باللغة الإنجليزية (يُحفظ تلقائياً):</label>
+                            <div id="wordcount-${topic.id}" class="word-badge low">عدد الكلمات: 0 / 40</div>
+                        </div>
+                        <textarea
+                            id="textarea-${topic.id}"
+                            class="lined-textarea"
+                            oninput="onPracticeInput(${topic.id})"
+                            placeholder="Dear ...,"
+                        ></textarea>
+                        <div id="bank-${topic.id}" class="word-bank"></div>
+                        <div class="writing-actions">
+                            <button type="button" onclick="clearTextarea(${topic.id})" class="btn btn-slate">مسح النص 🗑️</button>
+                            <button type="button" onclick="checkEmail(${topic.id})" class="btn btn-emerald btn-lg">
+                                <span>انتهيت</span>
+                                <span>✅</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="feedback-${topic.id}" class="feedback-card hidden"></div>
+                </section>
+            `).join('');
+
+            practiceTopics.forEach(topic => {
+                const textarea = document.getElementById('textarea-' + topic.id);
+                if (textarea) {
+                    const saved = loadDraft(topic.id);
+                    if (saved) {
+                        textarea.value = saved;
+                        updateWordCount(topic.id);
+                    }
+                }
+                buildWordBank(topic);
+            });
+        }
+
+        function buildWordBank(topic) {
+            const bank = document.getElementById('bank-' + topic.id);
+            if (!bank) return;
+            const heading = document.createElement('h3');
+            heading.textContent = 'بنك كلمات وجمل مفيدة ✨';
+            const instruction = document.createElement('p');
+            instruction.textContent = 'ضع المؤشر في مسودتك، ثم اضغط على كلمة أو جملة لإضافتها.';
+            bank.append(heading, instruction);
+            const starters = [
+                'Dear ', 'How are you? I hope you are well.',
+                'I would like to tell you about ', 'We saw ',
+                'I really enjoyed the trip.', 'See you soon.', 'Your friend,'
+            ];
+            for (const phrases of [starters, topicGuides[topic.id].words.split(' · ')]) {
+                const group = document.createElement('div');
+                group.className = 'bank-group';
+                phrases.forEach(phrase => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'bank-chip';
+                    button.textContent = phrase.trim();
+                    button.setAttribute('aria-label', 'أضف: ' + phrase.trim());
+                    button.addEventListener('click', () => insertWritingPhrase(
+                        topic.id, phrase === 'Your friend,' ? '\nYour friend,\n' : phrase));
+                    group.appendChild(button);
+                });
+                bank.appendChild(group);
+            }
+        }
+
+        function insertWritingPhrase(id, phrase) {
+            const textarea = document.getElementById('textarea-' + id);
+            if (!textarea) return;
+            const start = textarea.selectionStart ?? textarea.value.length;
+            const end = textarea.selectionEnd ?? start;
+            const before = textarea.value.slice(0, start);
+            const after = textarea.value.slice(end);
+            const leftSpace = before && !/\s$/.test(before) && !/^\s/.test(phrase) ? ' ' : '';
+            const rightSpace = after && !/^\s|^[,.!?]/.test(after) && !/\s$/.test(phrase) ? ' ' : '';
+            textarea.setRangeText(leftSpace + phrase + rightSpace, start, end, 'end');
+            textarea.focus();
+            onPracticeInput(id);
+        }
+
+        function showNextHint(id) {
+            const box = document.getElementById('hint-box-' + id);
+            const btn = document.getElementById('hint-btn-' + id);
+            const title = document.getElementById('hint-title-' + id);
+            const content = document.getElementById('hint-content-' + id);
+            const topic = practiceTopics.find(item => item.id === id);
+            const guide = topicGuides[id];
+            if (!box || !btn || !title || !content || !topic || !guide) return;
+            const next = ((hintStages[id] || 0) + 1) % 4;
+            hintStages[id] = next;
+            if (next === 0) {
+                box.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                btn.textContent = '💡 تلميح 1: كلمات وأفكار';
+                return;
+            }
+            box.classList.remove('hidden');
+            btn.setAttribute('aria-expanded', 'true');
+            if (next === 1) {
+                title.textContent = 'تلميح 1: خطط للإيميل. أين ذهبت؟ ماذا رأيت؟ ماذا فعلت؟';
+                content.textContent = guide.words;
+                btn.textContent = '➡️ تلميح 2: بداية الجمل';
+            } else if (next === 2) {
+                title.textContent = 'تلميح 2: أكمل الفراغات بكلماتك أنت';
+                content.textContent = guide.frame;
+                btn.textContent = '➡️ عرض نموذج كامل';
+            } else {
+                title.textContent = 'نموذج إرشادي: قارنه بنصك ثم اكتب بأسلوبك';
+                content.textContent = topic.sample;
+                btn.textContent = 'إخفاء التلميحات';
+            }
+        }
+
+        function countWords(text) {
+            const cleaned = String(text || '').trim();
+            if (!cleaned) return 0;
+            return cleaned.split(/\s+/).filter(Boolean).length;
+        }
+
+        function updateWordCount(id) {
+            const textarea = document.getElementById('textarea-' + id);
+            const badge = document.getElementById('wordcount-' + id);
+            if (!textarea || !badge) return;
+            const words = countWords(textarea.value);
+            badge.textContent = 'عدد الكلمات: ' + words + ' / 40';
+            badge.className = words >= 40 ? 'word-badge ok' : 'word-badge low';
+        }
+
+        function onPracticeInput(id) {
+            const textarea = document.getElementById('textarea-' + id);
+            if (textarea) saveDraft(id, textarea.value);
+            updateWordCount(id);
+        }
+
+        function clearTextarea(id) {
+            const textarea = document.getElementById('textarea-' + id);
+            const feedback = document.getElementById('feedback-' + id);
+            if (textarea) textarea.value = '';
+            saveDraft(id, '');
+            updateWordCount(id);
+            if (feedback) feedback.classList.add('hidden');
+            stopSpeech();
+        }
+
+        function evaluateEmail(rawText, id) {
+            const guide = topicGuides[id];
+            if (!guide) return [];
+            const lines = rawText.trim().split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+            const firstLine = lines[0] || '';
+            const lastLine = lines.at(-1) || '';
+            const signoffLine = lines.at(-2) || '';
+            const hasSignoff = /^(?:your friend|best wishes|love|bye),?$/i.test(signoffLine) &&
+                /^[a-z]{2,}(?:\s+[a-z]{2,})?$/i.test(lastLine);
+            const bodyLines = lines.slice(1, hasSignoff ? -2 : undefined);
+            const body = bodyLines.join(' ');
+            const bodyEnd = bodyLines.at(-1) || '';
+            const words = countWords(rawText);
+            const hasPastVerb = /\b(?:went|visited|saw|walked|played|ate|bought|took|swam|camped|was|were|had|explored|watched|rode|built)\b/i.test(body);
+            const incorrectPast = /\b(?:i|we|my family and i)\s+(?:go|visit|see|play|walk|eat|buy|take|swim|camp)\b/i.test(body);
+            const hasCapitalizationError = /\bi\b/.test(rawText) || /(?:^|[.!?]\s+)[a-z]/.test(body);
+
+            return [
+                { label: 'التحية واسم الصديق المطلوب في أول سطر', speechName: 'التحية واسم الصديق',
+                    pass: guide.recipient.test(firstLine), fix: 'ابدأ بسطر مستقل مثل: Dear Salim, (استخدم أحد الاسمين في السؤال).' },
+                { label: 'جملتا الافتتاح وعلامة الترقيم الصحيحة', speechName: 'جملتا الافتتاح',
+                    pass: /\bhow\s+are\s+you\s*\?/i.test(body) && /\bi\s+hope\s+you\s+are\s+well\s*\./i.test(body),
+                    fix: 'اكتب: How are you? I hope you are well. السؤال بعلامة استفهام والجملة الثانية بنقطة.' },
+                { label: 'جملة توضح سبب الإيميل', speechName: 'سبب الإيميل',
+                    pass: /\bi\s+would\s+like\s+to\s+tell\s+you\s+about\b/i.test(body),
+                    fix: 'أضف: I would like to tell you about ... ثم اذكر المكان.' },
+                { label: 'زمن الزيارة', speechName: 'زمن الزيارة',
+                    pass: /\b(?:last|yesterday|weekend|friday|summer|winter|holiday)\b/i.test(body),
+                    fix: 'اذكر متى حدثت الزيارة، مثل: Last weekend أو Yesterday.' },
+                { label: 'المكان المطلوب في السؤال', speechName: 'المكان المطلوب',
+                    pass: guide.place.test(body), fix: 'اذكر مكان هذا التدريب صراحةً في متن الإيميل.' },
+                { label: 'وصف المكان أو الجو', speechName: 'وصف المكان',
+                    pass: /\b(?:nice|cool|green|big|amazing|fun|hot|beautiful|good|sunny|great|wonderful|old|crowded|quiet|interesting)\b/i.test(body),
+                    fix: 'أضف وصفًا مثل: It was beautiful and interesting.' },
+                { label: 'أداة ربط بين الأفكار', speechName: 'أداة الربط',
+                    pass: /\b(?:because|and|so|then|also|after that)\b/i.test(body),
+                    fix: 'اربط جملتين مثل: It was fun because we played together.' },
+                { label: 'شيء رأيته يناسب موضوع التدريب', speechName: 'ما رأيته في المكان',
+                    pass: /\b(?:saw|there\s+(?:was|were)|looked\s+at|watched)\b/i.test(body) && guide.seen.test(body),
+                    fix: 'اكتب We saw ... ثم أضف شيئًا يناسب المكان المذكور في السؤال.' },
+                { label: 'نشاط فعلته في ذلك المكان', speechName: 'ما فعلته في المكان',
+                    pass: guide.action.test(body), fix: 'اكتب نشاطًا فعلته هناك بصيغة الماضي، مثل: We walked ...' },
+                { label: 'جملة ختامية عن شعورك', speechName: 'جملة الخاتمة',
+                    pass: /\bi\s+really\s+enjoyed\b/i.test(body),
+                    fix: 'أضف جملة مثل: I really enjoyed the trip.' },
+                { label: 'See you soon. بعد جملة الشعور', speechName: 'جملة الوداع',
+                    pass: /\bi\s+really\s+enjoyed\b/i.test(body) &&
+                        /\bsee\s+you\s+soon\s*[.!]/i.test(body) &&
+                        body.search(/\bsee\s+you\s+soon\b/i) > body.search(/\bi\s+really\s+enjoyed\b/i),
+                    fix: 'بعد I really enjoyed ... اكتب: See you soon.' },
+                { label: 'التوقيع والاسم في آخر سطرين', speechName: 'التوقيع والاسم',
+                    pass: hasSignoff, fix: 'اختم بسطر Your friend, ثم اكتب اسمك في السطر التالي.' },
+                { label: 'استخدام زمن الماضي للرحلة', speechName: 'زمن الماضي',
+                    pass: hasPastVerb && !incorrectPast, fix: 'راجع الأفعال: went لا go، و saw لا see، و ate لا eat عند وصف رحلة حدثت سابقًا.' },
+                { label: 'الحروف الكبيرة في بداية الجمل ومع I', speechName: 'الحروف الكبيرة',
+                    pass: Boolean(body) && !hasCapitalizationError, fix: 'اكتب I حرفًا كبيرًا، وابدأ الجملة بحرف كبير بعد النقطة أو علامة الاستفهام.' },
+                { label: 'علامة ترقيم في نهاية متن الإيميل', speechName: 'علامة الترقيم',
+                    pass: /[.!?]$/.test(bodyEnd), fix: 'ضع نقطة في نهاية الجملة الأخيرة قبل التوقيع.' },
+                { label: `40 كلمة على الأقل (${words} كلمة)`, speechName: 'عدد الكلمات',
+                    pass: words >= 40, fix: 'أضف تفاصيل عن المكان وما رأيته وما فعلته حتى تصل إلى 40 كلمة.' }
+            ];
+        }
+
+        function checkEmail(id) {
+            const textarea = document.getElementById('textarea-' + id);
+            const feedbackEl = document.getElementById('feedback-' + id);
+            if (!textarea || !feedbackEl) return;
+            const checks = evaluateEmail(textarea.value, id);
+            const missingItems = checks.filter(item => !item.pass);
+            const passedAll = missingItems.length === 0;
+            const firstItems = missingItems.slice(0, 3);
+            const remainingItems = missingItems.slice(3);
+            const renderItem = item => `
+                <li class="feedback-item fail">
+                    <span aria-hidden="true">❌</span>
+                    <span class="feedback-detail"><strong>${item.label}</strong><small>${item.fix}</small></span>
+                </li>`;
+            feedbackEl.className = 'feedback-card ' + (passedAll ? 'feedback-success' : 'feedback-warn');
+            const heading = passedAll ? 'أحسنت! استوفيت عناصر هذا التدريب 🎉' :
+                'لنصلح هذه الأشياء أولًا 🔍';
+            const intro = passedAll ? 'اقرأ رسالتك مرة أخرى للتأكد من سلاسة الجمل والإملاء.' :
+                `أنجزت ${checks.length - missingItems.length} من ${checks.length} عنصرًا. ابدأ بالملاحظات التالية، ثم أعد الفحص.`;
+            feedbackEl.innerHTML = `
+                <h3>${heading}</h3>
+                <p>${intro}</p>
+                <p class="assessment-note">هذا فحص إرشادي آلي؛ راجع المعلم للأخطاء التي لا تظهر هنا.</p>
+                ${passedAll ? '' : `<ul class="feedback-grid">${firstItems.map(renderItem).join('')}</ul>`}
+                ${remainingItems.length ? `
+                    <button type="button" id="feedback-more-btn-${id}" class="btn btn-slate feedback-more"
+                        aria-expanded="false" aria-controls="feedback-more-${id}" onclick="toggleFeedbackDetails(${id})">
+                        عرض بقية الملاحظات (${remainingItems.length})
+                    </button>
+                    <div id="feedback-more-${id}" class="hidden">
+                        <ul class="feedback-grid">${remainingItems.map(renderItem).join('')}</ul>
+                    </div>` : ''}
+            `;
+            if (passedAll) {
+                launchConfetti();
+                speakText('رائع! استوفيت عناصر الإيميل الأساسية. راجع اللغة مرة أخيرة.', 'ar-SA');
+            } else {
+                const spokenList = missingItems.slice(0, 3).map(item => item.speechName).join('، و');
+                speakText('أحسنت على المحاولة. راجع: ' + spokenList + '.', 'ar-SA');
+            }
+            feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        function toggleFeedbackDetails(id) {
+            const more = document.getElementById('feedback-more-' + id);
+            const button = document.getElementById('feedback-more-btn-' + id);
+            if (!more || !button) return;
+            const opening = more.classList.contains('hidden');
+            more.classList.toggle('hidden', !opening);
+            button.setAttribute('aria-expanded', String(opening));
+            button.textContent = opening ? 'إخفاء بقية الملاحظات' : 'عرض بقية الملاحظات';
+        }
+
+        // ============================================================
+        // 7. Initialization
+        // ============================================================
+        function initApp() {
+            renderWizard();
+            buildPracticePanels();
+            switchTab(0); // Ensure only Tab 0 is active on load
+            populateVoiceLists();
+            if ('speechSynthesis' in window && typeof window.speechSynthesis.onvoiceschanged !== 'undefined') {
+                window.speechSynthesis.onvoiceschanged = () => {
+                    populateVoiceLists();
+                    maybePlayWelcome();
+                };
+            }
+            window.addEventListener('online', populateVoiceLists);
+            window.addEventListener('offline', populateVoiceLists);
+            showWelcome();
+        }
+
+        document.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
