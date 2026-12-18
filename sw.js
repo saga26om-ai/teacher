@@ -1,4 +1,4 @@
-const CACHE_NAME = 'email-trainer-arabic-v1';
+const CACHE_NAME = 'email-trainer-arabic-v2';
 const ASSETS = [
     './', './index.html',
     './ar-welcome.mp3', './ar-test.mp3', './ar-finish.mp3',

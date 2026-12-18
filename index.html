@@ -1425,8 +1425,8 @@
             stopSpeech();
             const requestId = speechRequestId;
             const langType = String(lang || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
-            if (langType === 'ar' && bundledKey &&
-                (selectedArVoiceURI === 'bundled' || (isAndroid && !manualArVoiceChoice) || !('speechSynthesis' in window))) {
+            // Arabic always uses the recorded clips: device voices mispronounce Arabic.
+            if (langType === 'ar' && bundledKey && arabicAudioFiles[bundledKey]) {
                 playBundledArabic(bundledKey, requestId);
                 return;
             }
