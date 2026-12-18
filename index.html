@@ -815,7 +815,7 @@
                 <button type="button" class="btn btn-blue btn-lg" onclick="replayWelcome()">🔊 استمع للترحيب</button>
                 <button type="button" class="btn btn-emerald btn-lg" id="welcome-start" onclick="closeWelcome()">ابدأ التدريب ←</button>
             </div>
-            <p class="welcome-note">على الهاتف اضغط «استمع للترحيب». إذا لم تسمع الصوت، افتح الرابط في Chrome مباشرة.</p>
+            <p class="welcome-note">على الهاتف اضغط «استمع للترحيب». يتوفر شرح عربي مسجّل داخل الصفحة.</p>
             <p id="welcome-voice-alert" class="voice-alert" role="status" aria-live="polite"></p>
         </div>
     </div>
@@ -1120,6 +1120,8 @@
         // 2. Browser voices: online choices and installed offline fallback
         // ============================================================
         window.__currentUtterance = null;
+        let currentAudio = null;
+        let speechStartTimer = null;
         let speechRequestId = 0;
         let cachedVoices = [];
         let selectedArVoiceURI = '';
@@ -1127,7 +1129,16 @@
         let manualArVoiceChoice = false;
         let manualEnVoiceChoice = false;
         let welcomePending = false;
+        const isAndroid = /Android/i.test(navigator.userAgent || '');
         const welcomeMessage = 'أهلًا يا بطل أو بطلة. اليوم سنقوم بالتدرّب على كتابة الإيميل لنحصل على أفضل الدرجات.';
+        const arabicAudioFiles = {
+            welcome: 'ar-welcome.mp3',
+            test: 'ar-test.mp3',
+            finish: 'ar-finish.mp3',
+            success: 'ar-success.mp3',
+            review: 'ar-review.mp3',
+            ...Object.fromEntries(Array.from({ length: 9 }, (_, i) => [`step-${i}`, `ar-step-${i}.mp3`]))
+        };
 
         const preferredEnBritishNames = [
             'Microsoft Sonia', 'Microsoft Libby', 'Microsoft Hazel', 'Microsoft Susan',
@@ -1196,17 +1207,17 @@
             const enSelect = document.getElementById('en-voice-select');
             if (!arSelect || !enSelect) return;
             if (!('speechSynthesis' in window)) {
-                arSelect.disabled = true;
+                arSelect.replaceChildren(new Option('الصوت العربي المسجّل من الصفحة', 'bundled'));
                 enSelect.disabled = true;
-                setVoiceStatus('هذا المتصفح لا يدعم القراءة الصوتية. استخدم متصفحًا يدعم Web Speech API.');
+                setVoiceStatus('يعمل الشرح العربي بصوت الصفحة. النطق الإنجليزي يحتاج متصفحًا يدعم القراءة الصوتية.');
                 return;
             }
 
             const voices = currentVoices();
-            if (!manualArVoiceChoice) selectedArVoiceURI = preferredRequestedVoice(voices, 'ar')?.voiceURI || '';
+            if (!manualArVoiceChoice) selectedArVoiceURI = isAndroid ? '' : preferredRequestedVoice(voices, 'ar')?.voiceURI || '';
             if (!manualEnVoiceChoice) selectedEnVoiceURI = preferredRequestedVoice(voices, 'en')?.voiceURI || '';
             for (const [langType, select, selectedURI, autoLabel] of [
-                ['ar', arSelect, selectedArVoiceURI, 'تلقائي (متصل / محلي)'],
+                ['ar', arSelect, selectedArVoiceURI, isAndroid ? 'تلقائي (صوت الصفحة على الهاتف)' : 'تلقائي (متصل / محلي)'],
                 ['en', enSelect, selectedEnVoiceURI, 'Auto (online / local)']
             ]) {
                 select.replaceChildren();
@@ -1214,6 +1225,12 @@
                 auto.value = '';
                 auto.textContent = autoLabel;
                 select.appendChild(auto);
+                if (langType === 'ar') {
+                    const bundled = document.createElement('option');
+                    bundled.value = 'bundled';
+                    bundled.textContent = 'الصوت العربي المسجّل من الصفحة (مناسب للهاتف)';
+                    select.appendChild(bundled);
+                }
                 const languageVoices = voiceListFor(langType, voices)
                     .sort((a, b) => voiceScore(b, langType) - voiceScore(a, langType));
                 for (const [label, groupVoices] of [
@@ -1238,32 +1255,31 @@
                     ? selectedURI : '';
             }
 
-            const localAr = voiceListFor('ar', voices).some(isLocalVoice);
             const localEn = voiceListFor('en', voices).some(isLocalVoice);
-            const connection = navigator.onLine ? 'متصل: تتوفر أصوات الإنترنت التي يعرضها المتصفح.' :
-                'غير متصل: سيُستخدم الصوت المثبّت على الجهاز.';
-            const missing = [!localAr && 'العربية', !localEn && 'الإنجليزية'].filter(Boolean);
-            setVoiceStatus(`العربية: ${voiceListFor('ar', voices).length} صوت، الإنجليزية: ${voiceListFor('en', voices).length} صوت. ` + connection + (missing.length ?
-                ` لا يوجد صوت محلي مؤكد للغة ${missing.join(' و')}. ثبّت صوتًا من إعدادات الجهاز لتعمل دون إنترنت.` : ''));
+            const connection = navigator.onLine ? 'متصل: تتوفر أيضًا أصوات الإنترنت التي يعرضها المتصفح.' :
+                'غير متصل: يعمل التسجيل العربي بعد حفظه في الجهاز، ويستخدم الإنجليزي الصوت المثبّت.';
+            const missing = !localEn ? ' لا يوجد صوت إنجليزي محلي مؤكد؛ قد يحتاج النطق الإنجليزي إلى الإنترنت.' : '';
+            setVoiceStatus(`العربية: صوت الصفحة المسجّل متاح، إضافة إلى ${voiceListFor('ar', voices).length} صوت من الجهاز. الإنجليزية: ${voiceListFor('en', voices).length} صوت. ` + connection + missing);
         }
 
         function onManualVoiceChange(langType, voiceURI) {
             stopSpeech();
             if (langType === 'ar') {
                 selectedArVoiceURI = voiceURI;
-                manualArVoiceChoice = true;
+                manualArVoiceChoice = !!voiceURI;
             } else {
                 selectedEnVoiceURI = voiceURI;
-                manualEnVoiceChoice = true;
+                manualEnVoiceChoice = !!voiceURI;
             }
             populateVoiceLists();
         }
 
         function maybePlayWelcome() {
+            if (isAndroid) return; // Mobile browsers require a tap before audio playback.
             if (!welcomePending || !('speechSynthesis' in window) ||
                 !voiceListFor('ar', currentVoices()).length) return;
             welcomePending = false;
-            speakText(welcomeMessage, 'ar-OM');
+            speakText(welcomeMessage, 'ar-OM', 'welcome');
         }
 
         function showWelcome() {
@@ -1275,7 +1291,7 @@
 
         function replayWelcome() {
             welcomePending = false;
-            speakText(welcomeMessage, 'ar-OM');
+            speakText(welcomeMessage, 'ar-OM', 'welcome');
         }
 
         function closeWelcome() {
@@ -1283,15 +1299,48 @@
             stopSpeech();
             document.getElementById('welcome-dialog').classList.add('hidden');
             document.getElementById('tab-btn-0').focus();
+            populateVoiceLists();
         }
 
         function stopSpeech() {
             speechRequestId += 1;
+            if (speechStartTimer) clearTimeout(speechStartTimer);
+            speechStartTimer = null;
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio = null;
+            }
             if ('speechSynthesis' in window &&
                 (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.__currentUtterance)) {
                 window.speechSynthesis.cancel();
             }
             window.__currentUtterance = null;
+        }
+
+        function playBundledArabic(key, requestId) {
+            const filename = arabicAudioFiles[key];
+            if (!filename || requestId !== speechRequestId) return false;
+            const player = new Audio(`./${filename}`);
+            player.preload = 'auto';
+            currentAudio = player;
+            player.onplaying = () => {
+                if (requestId === speechRequestId) setVoiceStatus('يُشغَّل الآن الصوت العربي المسجّل من الصفحة.');
+            };
+            player.onended = () => {
+                if (currentAudio === player) currentAudio = null;
+            };
+            player.onerror = () => {
+                if (requestId === speechRequestId) setVoiceStatus('تعذّر تحميل الصوت العربي. افتح الصفحة مع الإنترنت مرة واحدة ثم أعد المحاولة.');
+            };
+            try {
+                const playing = player.play();
+                if (playing?.catch) playing.catch(() => {
+                    if (requestId === speechRequestId) setVoiceStatus('تعذّر تشغيل الصوت. اضغط زر الاستماع مرة أخرى وتحقق من صوت الوسائط.');
+                });
+            } catch (error) {
+                if (requestId === speechRequestId) setVoiceStatus('تعذّر تشغيل الصوت. اضغط زر الاستماع مرة أخرى وتحقق من صوت الوسائط.');
+            }
+            return true;
         }
 
         function chooseVoice(langType, voices) {
@@ -1306,7 +1355,7 @@
                 local || bestVoice(available, langType);
         }
 
-        function playSpeech(text, langType, voice, requestId, triedLocal) {
+        function playSpeech(text, langType, voice, requestId, triedLocal, bundledKey) {
             if (requestId !== speechRequestId) return;
             const utterance = new SpeechSynthesisUtterance(text);
             // Android may return no voices even though its system TTS can speak.
@@ -1317,17 +1366,27 @@
             if (voice) utterance.voice = voice;
             window.__currentUtterance = utterance;
             utterance.onstart = () => {
+                if (speechStartTimer) clearTimeout(speechStartTimer);
+                speechStartTimer = null;
                 if (requestId === speechRequestId && voice) {
                     setVoiceStatus(`يُشغَّل الآن: ${voice.name} — ${isLocalVoice(voice) ? 'صوت محلي' :
                         voice.localService === false ? 'صوت عبر الإنترنت' : 'مصدر غير معروف'}.`);
                 }
             };
             utterance.onend = () => {
+                if (speechStartTimer) clearTimeout(speechStartTimer);
+                speechStartTimer = null;
                 if (window.__currentUtterance === utterance) window.__currentUtterance = null;
             };
             utterance.onerror = event => {
+                if (speechStartTimer) clearTimeout(speechStartTimer);
+                speechStartTimer = null;
                 if (requestId !== speechRequestId || ['canceled', 'interrupted'].includes(event.error)) return;
                 if (window.__currentUtterance === utterance) window.__currentUtterance = null;
+                if (langType === 'ar' && bundledKey && event.error !== 'not-allowed') {
+                    playBundledArabic(bundledKey, requestId);
+                    return;
+                }
                 if (event.error === 'not-allowed') {
                     const dialog = document.getElementById('welcome-dialog');
                     setVoiceStatus(dialog && !dialog.classList.contains('hidden') ?
@@ -1340,38 +1399,51 @@
                     ['network', 'voice-unavailable', 'synthesis-unavailable', 'synthesis-failed', 'language-unavailable'].includes(event.error)) {
                     setVoiceStatus('تعذّر تشغيل الصوت المختار. جارٍ استخدام صوت الجهاز.');
                     window.speechSynthesis.cancel();
-                    playSpeech(text, langType, fallback || null, requestId, true);
+                    playSpeech(text, langType, fallback || null, requestId, true, bundledKey);
                 } else {
                     setVoiceStatus(`تعذّر تشغيل الصوت (${event.error || 'خطأ غير معروف'}). افتح الرابط في Chrome مباشرة، ثم جرّب صوتًا آخر أو ثبّت صوتًا محليًا.`);
                 }
             };
             try {
+                if (langType === 'ar' && bundledKey) {
+                    speechStartTimer = setTimeout(() => {
+                        if (requestId !== speechRequestId || window.__currentUtterance !== utterance) return;
+                        window.speechSynthesis.cancel();
+                        window.__currentUtterance = null;
+                        playBundledArabic(bundledKey, requestId);
+                    }, 2500);
+                }
                 window.speechSynthesis.speak(utterance);
             } catch (error) {
                 utterance.onerror({ error: 'synthesis-failed' });
             }
         }
 
-        function speakText(text, lang) {
-            if (!('speechSynthesis' in window)) {
-                setVoiceStatus('القراءة الصوتية غير متاحة في هذا المتصفح.');
-                return;
-            }
+        function speakText(text, lang, bundledKey) {
             const cleanText = String(text || '').replace(/\s+/g, ' ').trim();
             if (!cleanText) return;
             stopSpeech();
             const requestId = speechRequestId;
             const langType = String(lang || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+            if (langType === 'ar' && bundledKey &&
+                (selectedArVoiceURI === 'bundled' || (isAndroid && !manualArVoiceChoice) || !('speechSynthesis' in window))) {
+                playBundledArabic(bundledKey, requestId);
+                return;
+            }
+            if (!('speechSynthesis' in window)) {
+                setVoiceStatus('النطق الإنجليزي غير متاح في هذا المتصفح.');
+                return;
+            }
             const voices = currentVoices();
             const voice = chooseVoice(langType, voices);
             if (!voice) setVoiceStatus('جارٍ استخدام صوت الجهاز الافتراضي. إذا لم تسمع شيئًا، افتح الصفحة في Chrome وتحقق من إعدادات تحويل النص إلى كلام.');
             // Keep speak() in the button's click handler. A timer loses the user
             // activation required by Chrome on Android.
-            playSpeech(cleanText, langType, voice, requestId, isLocalVoice(voice));
+            playSpeech(cleanText, langType, voice, requestId, isLocalVoice(voice), bundledKey);
         }
 
         function speakCurrentArabic() {
-            if (wizardSteps[currentStep]) speakText(wizardSteps[currentStep].ar, 'ar-SA');
+            if (wizardSteps[currentStep]) speakText(wizardSteps[currentStep].ar, 'ar-SA', `step-${currentStep}`);
         }
 
         function speakCurrentEnglish() {
@@ -1383,7 +1455,7 @@
         }
 
         function testVoices() {
-            speakText('مرحباً يا بطل! أنا معلمتك، هيا نتعلم كتابة الإيميل معاً.', 'ar-SA');
+            speakText('مرحباً يا بطل! أنا معلمتك، هيا نتعلم كتابة الإيميل معاً.', 'ar-SA', 'test');
         }
 
         // ============================================================
@@ -1495,7 +1567,7 @@
                 renderWizard();
             } else {
                 launchConfetti();
-                speakText('أحسنت يا بطل! الآن يمكنك الانتقال إلى تبويبات التدريب.', 'ar-SA');
+                speakText('أحسنت يا بطل! الآن يمكنك الانتقال إلى تبويبات التدريب.', 'ar-SA', 'finish');
             }
         }
 
@@ -1815,10 +1887,10 @@
             `;
             if (passedAll) {
                 launchConfetti();
-                speakText('رائع! استوفيت عناصر الإيميل الأساسية. راجع اللغة مرة أخيرة.', 'ar-SA');
+                speakText('رائع! استوفيت عناصر الإيميل الأساسية. راجع اللغة مرة أخيرة.', 'ar-SA', 'success');
             } else {
                 const spokenList = missingItems.slice(0, 3).map(item => item.speechName).join('، و');
-                speakText('أحسنت على المحاولة. راجع: ' + spokenList + '.', 'ar-SA');
+                speakText('أحسنت على المحاولة. راجع: ' + spokenList + '.', 'ar-SA', 'review');
             }
             feedbackEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
@@ -1850,6 +1922,9 @@
             window.addEventListener('online', populateVoiceLists);
             window.addEventListener('offline', populateVoiceLists);
             showWelcome();
+            if ('serviceWorker' in navigator && location.protocol === 'https:') {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         }
 
         document.addEventListener('DOMContentLoaded', initApp);
