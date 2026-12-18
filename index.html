@@ -236,6 +236,18 @@
             margin-top: 0.75rem;
         }
 
+        .voice-alert {
+            margin: 0.65rem 0 0;
+            padding: 0.65rem 0.8rem;
+            border-radius: 0.75rem;
+            background: var(--amber-50);
+            color: var(--amber-800);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .voice-alert:empty { display: none; }
+
         .stage-nav {
             display: grid;
             grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -803,7 +815,8 @@
                 <button type="button" class="btn btn-blue btn-lg" onclick="replayWelcome()">🔊 استمع للترحيب</button>
                 <button type="button" class="btn btn-emerald btn-lg" id="welcome-start" onclick="closeWelcome()">ابدأ التدريب ←</button>
             </div>
-            <p class="welcome-note">إذا لم يبدأ الصوت تلقائيًا، اضغط «استمع للترحيب».</p>
+            <p class="welcome-note">على الهاتف اضغط «استمع للترحيب». إذا لم تسمع الصوت، افتح الرابط في Chrome مباشرة.</p>
+            <p id="welcome-voice-alert" class="voice-alert" role="status" aria-live="polite"></p>
         </div>
     </div>
 
@@ -845,6 +858,7 @@
             </div>
             <div id="voice-offline-tip" class="voice-tip" role="status" aria-live="polite"></div>
         </details>
+        <p id="voice-alert" class="voice-alert" role="status" aria-live="polite"></p>
 
         <!-- Tabs Navigation Bar -->
         <nav class="tabs-bar" aria-label="التبويبات">
@@ -1106,7 +1120,6 @@
         // 2. Browser voices: online choices and installed offline fallback
         // ============================================================
         window.__currentUtterance = null;
-        let speechTimer = null;
         let speechRequestId = 0;
         let cachedVoices = [];
         let selectedArVoiceURI = '';
@@ -1127,7 +1140,7 @@
         const avoidedArMaleNames = ['hamed', 'shakir', 'maged', 'tarik', 'naayf', 'hamdan'];
 
         function isLocalVoice(voice) {
-            return voice.localService === true;
+            return voice?.localService === true;
         }
 
         function voiceListFor(langType, voices) {
@@ -1171,6 +1184,11 @@
         function setVoiceStatus(message) {
             const tip = document.getElementById('voice-offline-tip');
             if (tip) tip.textContent = message;
+            const alert = document.getElementById('voice-alert');
+            const welcomeAlert = document.getElementById('welcome-voice-alert');
+            const needsHelp = /تعذّر|لم يبدأ|يمنع المتصفح|جارٍ استخدام صوت الجهاز/.test(message);
+            if (alert) alert.textContent = needsHelp ? message : '';
+            if (welcomeAlert) welcomeAlert.textContent = needsHelp ? message : '';
         }
 
         function populateVoiceLists() {
@@ -1269,11 +1287,10 @@
 
         function stopSpeech() {
             speechRequestId += 1;
-            if (speechTimer) {
-                clearTimeout(speechTimer);
-                speechTimer = null;
+            if ('speechSynthesis' in window &&
+                (window.speechSynthesis.speaking || window.speechSynthesis.pending || window.__currentUtterance)) {
+                window.speechSynthesis.cancel();
             }
-            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
             window.__currentUtterance = null;
         }
 
@@ -1292,7 +1309,9 @@
         function playSpeech(text, langType, voice, requestId, triedLocal) {
             if (requestId !== speechRequestId) return;
             const utterance = new SpeechSynthesisUtterance(text);
-            utterance.lang = voice?.lang || (langType === 'ar' ? 'ar-SA' : 'en-GB');
+            // Android may return no voices even though its system TTS can speak.
+            // In that case the browser chooses the best installed voice for lang.
+            utterance.lang = voice?.lang || (langType === 'ar' ? 'ar-OM' : 'en-GB');
             utterance.rate = langType === 'ar' ? 0.92 : 0.88;
             utterance.pitch = langType === 'ar' ? 1.05 : 1;
             if (voice) utterance.voice = voice;
@@ -1317,13 +1336,13 @@
                     return;
                 }
                 const fallback = bestVoice(currentVoices().filter(isLocalVoice), langType);
-                if (!triedLocal && fallback && fallback.voiceURI !== voice?.voiceURI &&
+                if (!triedLocal && voice && fallback?.voiceURI !== voice.voiceURI &&
                     ['network', 'voice-unavailable', 'synthesis-unavailable', 'synthesis-failed', 'language-unavailable'].includes(event.error)) {
-                    setVoiceStatus('تعذّر تشغيل الصوت المختار. جارٍ استخدام الصوت المحلي.');
+                    setVoiceStatus('تعذّر تشغيل الصوت المختار. جارٍ استخدام صوت الجهاز.');
                     window.speechSynthesis.cancel();
-                    speechTimer = setTimeout(() => playSpeech(text, langType, fallback, requestId, true), 150);
+                    playSpeech(text, langType, fallback || null, requestId, true);
                 } else {
-                    setVoiceStatus(`تعذّر تشغيل الصوت (${event.error || 'خطأ غير معروف'}). جرّب صوتًا آخر أو ثبّت صوتًا محليًا.`);
+                    setVoiceStatus(`تعذّر تشغيل الصوت (${event.error || 'خطأ غير معروف'}). افتح الرابط في Chrome مباشرة، ثم جرّب صوتًا آخر أو ثبّت صوتًا محليًا.`);
                 }
             };
             try {
@@ -1345,13 +1364,10 @@
             const langType = String(lang || '').toLowerCase().startsWith('ar') ? 'ar' : 'en';
             const voices = currentVoices();
             const voice = chooseVoice(langType, voices);
-            if (!voice) {
-                setVoiceStatus(navigator.onLine ?
-                    'لا يتوفر صوت لهذه اللغة في المتصفح. تحقّق من إعدادات الأصوات في الجهاز.' :
-                    'لا يتوفر صوت محلي لهذه اللغة. ثبّت صوتًا من إعدادات الجهاز ثم أعد فتح الصفحة.');
-                return;
-            }
-            speechTimer = setTimeout(() => playSpeech(cleanText, langType, voice, requestId, isLocalVoice(voice)), 100);
+            if (!voice) setVoiceStatus('جارٍ استخدام صوت الجهاز الافتراضي. إذا لم تسمع شيئًا، افتح الصفحة في Chrome وتحقق من إعدادات تحويل النص إلى كلام.');
+            // Keep speak() in the button's click handler. A timer loses the user
+            // activation required by Chrome on Android.
+            playSpeech(cleanText, langType, voice, requestId, isLocalVoice(voice));
         }
 
         function speakCurrentArabic() {
